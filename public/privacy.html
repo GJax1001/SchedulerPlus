@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy · Scheduler Pro</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a single reading column under the same status bar as the rest of the site. */
+:root{
+  color-scheme:dark;
+  --bg:#0f131b; --panel:#161b25; --panel-2:#1c2330; --line:#2a333f; --line-soft:#1f2731;
+  --fg:#ebe6da; --muted:#8f98a9; --faint:#5f6879; --amber:#f0a83a;
+  --display:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);margin:0}
+body{font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-soft)}
+.status .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+.brand img{width:28px;height:28px;border-radius:7px}
+.wordmark{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.wordmark b{color:var(--amber)}
+.back{font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+article{max-width:680px;margin:0 auto;padding-block:48px 64px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(44px,8vw,64px);line-height:.95;margin:10px 0 14px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:.02em;margin:40px 0 8px;text-wrap:balance}
+p,ul{margin:0 0 14px}
+ul{padding-left:20px}
+li{margin-bottom:6px}
+.lede{font-size:18px;color:color-mix(in srgb,var(--fg) 86%,var(--muted))}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:28px 0 8px}
+.summary h2{margin-top:0;font-size:22px}
+.summary ul{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:6px 0 16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+.todo{background:color-mix(in srgb,var(--amber) 16%,var(--panel-2));border:1px dashed color-mix(in srgb,var(--amber) 60%,var(--line));border-radius:4px;padding:1px 6px;font-family:var(--mono);font-size:13px}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer{border-top:1px solid var(--line-soft);padding-block:22px 28px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="status">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Scheduler Pro home"><img src="icon.png" alt=""><span class="wordmark">Scheduler <b>Pro</b></span></a>
+    <a class="back" href="index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <p class="eyebrow">Privacy policy</p>
+    <h1>Your schedule is yours</h1>
+    <p class="lede">Scheduler Pro keeps the least it can to sign you in and save your schedule. This page explains what that is, where it lives, and how to remove it.</p>
+    <p class="meta">Effective November 19, 2026</p>
+
+    <section class="summary" aria-labelledby="sum">
+      <h2 id="sum">The short version</h2>
+      <ul>
+        <li>We store your Google name, email and profile picture, and the schedule you make.</li>
+        <li>Only you can read your schedule. It isn’t shared, sold or used for advertising.</li>
+        <li>There are no ads, analytics or tracking scripts.</li>
+        <li>You can export your data at any time and ask for your account to be deleted.</li>
+      </ul>
+    </section>
+
+    <h2>Who runs Scheduler Pro</h2>
+    <p>Scheduler Pro is an independent project run by one developer. Questions about this policy or your data go to <a href="mailto:gpjackson1001@gmail.com">gpjackson1001@gmail.com</a>.</p>
+
+    <h2>What we collect</h2>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">Data</th><th scope="col">Where it comes from</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>Name, email address, profile picture and an account ID</td><td>Google, when you choose Sign in with Google</td><td>To sign you in and show which account you’re using</td></tr>
+        <tr><td>Your schedule: items, types, values, priority rules, saved rules, check-offs, Pomodoro history, colors and text settings</td><td>You, as you use the app</td><td>To save your schedule and keep it the same on every device</td></tr>
+        <tr><td>Basic sign-in records, such as when the account was created and last signed in</td><td>Firebase Authentication</td><td>To keep accounts secure and working</td></tr>
+      </tbody>
+    </table></div>
+    <p>We don’t ask Google for your contacts, calendar, Drive files or anything beyond your basic profile. We never see your Google password.</p>
+
+    <h2>Where it’s stored</h2>
+    <p>Accounts and schedules are stored with Google Firebase (Firebase Authentication and Cloud Firestore), which keeps data on Google Cloud servers in the United States. Your schedule is saved under your own account, and security rules on the database allow only your signed-in account to read or change it.</p>
+    <p>So the app keeps working without a connection, a copy of your schedule is also kept in your browser’s storage on each device you use. Signing out doesn’t erase that copy; clearing the browser’s site data does.</p>
+
+    <h2>How it’s used</h2>
+    <ul>
+      <li>To plan your days and show them to you.</li>
+      <li>To keep your schedule in sync across your devices.</li>
+      <li>To fix a problem you report, if you ask us to look at your account.</li>
+    </ul>
+    <p>We don’t sell your data, share it with advertisers, use it to train AI models, or combine it with data from anywhere else.</p>
+
+    <h2>Who else can see it</h2>
+    <p>No other user can see your account or schedule. Google processes the data as our hosting provider under its own terms and privacy policy. The developer can technically reach the database to keep the service running, and only looks at an account when you ask for help with it or when the law requires it.</p>
+
+    <h2>Cookies and tracking</h2>
+    <p>Scheduler Pro doesn’t use advertising or analytics cookies. Sign-in uses browser storage to remember that you’re signed in, and the page loads its fonts from Google Fonts.</p>
+
+    <h2>Keeping and deleting your data</h2>
+    <p>Your data is kept while your account exists. You can download everything at any time from <b>Settings → Backup → Export</b>. To delete your account and everything stored under it, email the address above from the Google account you sign in with; it’s removed within 30 days, and backups of the service roll over within a further 30 days.</p>
+
+    <h2>Children</h2>
+    <p>Scheduler Pro isn’t meant for children under 13, and we don’t knowingly collect data from them. If you believe a child has made an account, contact us and we’ll delete it.</p>
+
+    <h2>Security</h2>
+    <p>Data travels over encrypted connections and is encrypted at rest by Google Cloud. No system is perfectly secure, so if we ever learn of a breach that affects your data, we’ll tell you by email.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes in a way that affects how your data is used, the effective date above will change and signed-in users will see a notice in the app before it takes effect.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap"><span>Scheduler Pro · 2026</span><span><a href="index.html">Home</a></span></div>
+</footer>
+</body>
+</html>

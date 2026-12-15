@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scheduler Pro</title>
+<meta name="description" content="Scheduler Pro plans your day from rules you write, and shows why each block landed where it did.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: the app's own dark shell turned outward. A status bar, a hero that pairs the pitch with a live-looking Today timeline,
+   then the scoring breakdown as the centerpiece. One committed dark look, the same tokens the app uses. */
+:root{
+  color-scheme:dark;
+  --bg:#0f131b; --panel:#161b25; --panel-2:#1c2330; --line:#2a333f; --line-soft:#1f2731;
+  --fg:#ebe6da; --muted:#8f98a9; --faint:#5f6879;
+  --amber:#f0a83a; --amber-ink:#1d1305; --sky:#80b1e0; --lilac:#b9a4ee; --rose:#e693b6; --gym:#b7d46c; --warm:#e6c35c; --hot:#f07563; --ok:#6cc896;
+  --display:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:6px;
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* status bar, as in the app */
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-soft)}
+.status .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand img{width:28px;height:28px;border-radius:7px;flex:none}
+.wordmark{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.wordmark b{color:var(--amber);font-weight:700}
+.status-right{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
+.status-right a{text-decoration:none}
+.status-right a:hover{color:var(--fg)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px;font-weight:500;text-decoration:none;line-height:1.2}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber);font-weight:600}
+.btn.primary:hover{background:color-mix(in srgb,var(--amber) 88%,#fff)}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn.google{background:#fff;color:#1f1f1f;border-color:#fff;font-weight:500}
+.btn.google:hover{background:#f1f1f1}
+.btn.google:disabled{opacity:.7;cursor:progress}
+.btn .ic{width:18px;height:18px;flex:none}
+.demo-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--amber-ink) 22%,transparent)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;padding-block:64px 56px}
+.hero h1{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;line-height:.88;font-size:min(108px,17cqi);margin-top:14px}
+.hero-copy{container-type:inline-size;min-width:0}
+.hero h1 b{color:var(--amber);display:block}
+.lede{font-size:18px;line-height:1.55;color:color-mix(in srgb,var(--fg) 86%,var(--muted));max-width:30em;margin-top:22px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}
+.signed{font-size:13px;color:var(--muted)}
+.signed button{background:none;border:0;padding:0;text-decoration:underline;color:var(--muted)}
+.fine{font-size:13px;color:var(--muted);margin-top:14px;max-width:34em}
+
+/* example Today timeline */
+.today{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 18px 20px;min-width:0}
+.today-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.today-head h2{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:.02em}
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:74px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl{display:grid;grid-template-columns:62px 24px minmax(0,1fr);align-items:start;margin-bottom:8px}
+.tl .t{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;line-height:1.3;padding-top:9px;font-variant-numeric:tabular-nums}
+.tl .t small{display:block;color:var(--faint);font-size:10.5px}
+.tl .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--k);background:var(--panel);margin:12px auto 0;position:relative;z-index:1}
+.blk{border:1px solid var(--line);border-left:3px solid var(--k);border-radius:var(--r);background:var(--panel-2);padding:8px 12px;display:flex;gap:10px;align-items:flex-start;min-width:0}
+.blk .box{width:16px;height:16px;border:1.5px solid var(--faint);border-radius:4px;flex:none;margin-top:2px;display:grid;place-items:center}
+.blk.done .box{background:var(--ok);border-color:var(--ok)}
+.blk.done .box::after{content:"";width:8px;height:4px;border:2px solid #0f131b;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.blk.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.blk .title{font-weight:500;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.chip{font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.pin{border-color:color-mix(in srgb,var(--sky) 55%,var(--line));color:var(--sky)}
+.chip.alert{border-color:color-mix(in srgb,var(--hot) 60%,var(--line));color:var(--hot)}
+.pts{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tl.now{margin:2px 0 10px}
+.tl.now .t{color:var(--amber);padding-top:1px}
+.tl.now .dot{background:var(--amber);border-color:var(--amber);width:7px;height:7px;margin-top:5px;animation:pulse 2.4s ease-in-out infinite}
+.tl.now .gap{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.tl.now .gap::after{content:"";flex:1;height:1px;background:var(--amber)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--amber) 50%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+
+/* why section */
+.band{border-top:1px solid var(--line-soft);padding-block:64px}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.band h2{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(34px,4.6vw,50px);line-height:.95;margin-top:10px}
+.band .lede{font-size:16px}
+.why{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.why-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.why-head b{font-weight:600}
+.score{font-family:var(--display);font-weight:700;font-size:34px;color:var(--amber);line-height:1}
+.score small{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;margin-left:4px;letter-spacing:.06em}
+.why-rows{list-style:none;margin:0;padding:6px 0}
+.why-rows li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;padding:9px 18px;align-items:baseline}
+.why-rows .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.why-rows .v{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.why-rows .v.plus{color:var(--ok)}
+.why-rows small{display:block;color:var(--muted);font-size:13px}
+.why-foot{border-top:1px solid var(--line-soft);padding:12px 18px;font-size:13px;color:var(--muted)}
+.cond{font-family:var(--mono);font-size:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--fg)}
+.cond i{font-style:normal;color:var(--amber)}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;margin-top:36px}
+.feat{background:var(--bg);padding:22px 20px 24px;display:grid;align-content:start;gap:8px}
+.feat h3{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.02em}
+.feat p{color:var(--muted);font-size:14px}
+.feat .key{font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,var(--line));border-radius:4px;width:22px;height:22px;display:grid;place-items:center}
+
+/* update log */
+.log{display:grid;gap:0;border-top:1px solid var(--line-soft);margin-top:28px}
+.log-entry{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 28px;padding-block:22px;border-bottom:1px solid var(--line-soft)}
+.log-date{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:4px;font-variant-numeric:tabular-nums}
+.log-date .tag{display:inline-block;margin-top:8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));color:var(--amber)}
+.log-entry h3{font-family:var(--display);font-weight:600;font-size:23px;letter-spacing:.02em;line-height:1.15}
+.log-entry ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;color:color-mix(in srgb,var(--fg) 82%,var(--muted));max-width:62ch}
+.log-more{margin-top:4px}
+.log-more summary{cursor:pointer;color:var(--amber);font-size:14px;padding-block:16px;list-style:none}
+.log-more summary::-webkit-details-marker{display:none}
+.log-more summary::before{content:"+ ";font-family:var(--mono)}
+.log-more[open] summary::before{content:"− "}
+@media (max-width:620px){.log-entry{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* closing */
+.close{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.close h2{margin:0}
+footer{border-top:1px solid var(--line-soft);padding-block:22px 28px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+/* demo sign-in dialog */
+.scrim{position:fixed;inset:0;background:rgba(5,7,11,.66);z-index:40}
+.dialog{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line-soft)}
+.dialog-head h2{font-family:var(--display);font-weight:600;font-size:24px;letter-spacing:.02em}
+.x{background:none;border:1px solid var(--line);border-radius:var(--r);width:30px;height:30px;color:var(--muted)}
+.dialog-body{padding:16px 18px 18px;display:grid;gap:14px}
+.note{font-size:13px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.field{display:grid;gap:5px}
+.field label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+.field input:focus{border-color:var(--amber);outline:none}
+.accts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.accts button{width:100%;display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;text-align:left}
+.accts button:hover{border-color:var(--faint)}
+.av{width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--amber) 22%,var(--panel-2));color:var(--amber);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.accts small{display:block;color:var(--muted);font-size:12px}
+.err{color:var(--hot);font-size:13px}
+
+@media (max-width:900px){
+  .hero,.split{grid-template-columns:minmax(0,1fr);gap:36px}
+  .hero{padding-block:40px}
+  .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .feats{grid-template-columns:minmax(0,1fr)}
+  .why-rows li{grid-template-columns:minmax(0,1fr) auto}
+  .why-rows .k{grid-column:1/-1}
+  .status-right .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="status">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Scheduler Pro home"><img src="icon.png" alt=""><span class="wordmark">Scheduler <b>Pro</b></span></a>
+    <nav class="status-right" aria-label="Site">
+      <a class="hide-sm" href="#how">How it plans</a>
+      <a class="hide-sm" href="#updates">Updates</a>
+      <a href="privacy.html">Privacy</a>
+      <span id="top-cta"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Rule-based day planner</p>
+      <h1 id="hero-title">Scheduler <b>Pro</b></h1>
+      <p class="lede">Give it your tasks, habits and deadlines. It fills your free hours from rules you write, and shows exactly why each block landed where it did.</p>
+      <div class="cta" id="cta"></div>
+      <p class="fine" id="cta-fine"></p>
+    </div>
+
+    <figure class="today" aria-label="An example day in Scheduler Pro" style="margin:0">
+      <div class="today-head"><h2>Tuesday, Nov 17</h2><span class="eyebrow">Example day · 7 blocks</span></div>
+      <ol class="timeline">
+        <li class="tl" style="--k:var(--sky)"><div class="t">9:00a<small>10:15a</small></div><span class="dot"></span>
+          <div class="blk done"><span class="box"></span><div><div class="title">Organic Chemistry lecture</div><div class="chips"><span class="chip pin">Pinned</span><span class="pts">Class</span></div></div></div></li>
+        <li class="tl" style="--k:var(--amber)"><div class="t">10:30a<small>11:30a</small></div><span class="dot"></span>
+          <div class="blk done"><span class="box"></span><div><div class="title">Problem Set 6</div><div class="chips"><span class="chip">This week</span><span class="pts">115 pts</span><span class="chip alert">Due tomorrow</span></div></div></div></li>
+        <li class="tl" style="--k:var(--lilac)"><div class="t">11:30a<small>11:45a</small></div><span class="dot"></span>
+          <div class="blk"><span class="box"></span><div><div class="title">Spanish practice</div><div class="chips"><span class="chip">Habit</span><span class="pts">3 of 5 this week</span></div></div></div></li>
+        <li class="tl now" aria-label="Now, 11:52am"><div class="t">11:52a</div><span class="dot"></span><div class="gap">Now</div></li>
+        <li class="tl" style="--k:var(--warm)"><div class="t">12:00p<small>1:00p</small></div><span class="dot"></span>
+          <div class="blk"><span class="box"></span><div><div class="title">Lunch with Maya</div><div class="chips"><span class="chip pin">Pinned</span><span class="pts">Event</span></div></div></div></li>
+        <li class="tl" style="--k:var(--amber)"><div class="t">1:15p<small>2:45p</small></div><span class="dot"></span>
+          <div class="blk"><span class="box"></span><div><div class="title">Lab report draft</div><div class="chips"><span class="chip">This week</span><span class="pts">95 pts</span><span class="pts">Due Fri Nov 20</span></div></div></div></li>
+        <li class="tl" style="--k:var(--gym)"><div class="t">3:00p<small>4:00p</small></div><span class="dot"></span>
+          <div class="blk"><span class="box"></span><div><div class="title">Gym</div><div class="chips"><span class="chip">Guaranteed</span><span class="pts">2 of 3 this week</span></div></div></div></li>
+      </ol>
+    </figure>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How it plans</p>
+        <h2 id="how-title">Every block shows its math</h2>
+        <p class="lede">Lanes sort your items into a base score. Boosts add points when a condition matches, like a deadline coming up. Guarantees make room for the things that have to happen. Open any item and the breakdown is right there, so you can change the rule instead of guessing.</p>
+      </div>
+      <div class="why" role="group" aria-label="Example score breakdown">
+        <div class="why-head"><div><span class="eyebrow">See why</span><br><b>Problem Set 6</b></div><div class="score">115<small>PTS</small></div></div>
+        <ul class="why-rows">
+          <li><span class="k">Lane</span><span>School<small>Matches <span class="cond">Type <i>is</i> Assignment</span></small></span><span class="v">100</span></li>
+          <li><span class="k">Sub-lane</span><span>This week<small>Matches <span class="cond">Due <i>within</i> 7 days</span></small></span><span class="v">+0</span></li>
+          <li><span class="k">Boost</span><span>Due soon<small>Matches <span class="cond">Due <i>within</i> 1 day</span></small></span><span class="v plus">+15</span></li>
+          <li><span class="k">Guarantee</span><span>None<small>Placed by score, ahead of everything under 115</small></span><span class="v">·</span></li>
+        </ul>
+        <p class="why-foot">Placed 10:30–11:30a, the first open hour in its window. 60 of 60 minutes scheduled.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="feats">
+        <div class="feat"><span class="key">Y</span><h3>Your own types</h3><p>Make Tasks, Habits, Classes or anything else, each with the values you care about: due date, time needed, repeats, a time window.</p></div>
+        <div class="feat"><span class="key">P</span><h3>Rules you can read</h3><p>Build lanes, boosts and guarantees from plain conditions with and/or. Save a rule once and reuse it anywhere.</p></div>
+        <div class="feat"><span class="key">T</span><h3>A day that adjusts</h3><p>Check blocks off as you go and the rest of the day reflows around them. Plan an all-nighter when you need one.</p></div>
+        <div class="feat"><span class="key">U</span><h3>Built-in focus tools</h3><p>A Pomodoro timer and a weekly review of what got done, what slipped and what’s coming up.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="sync-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Your account</p>
+        <h2 id="sync-title">One schedule on every device</h2>
+      </div>
+      <div style="display:grid;gap:14px">
+        <p class="lede" style="margin:0">Sign in with Google and your schedule follows you. A change on your laptop shows up on your phone a second later, and it keeps working offline until you reconnect.</p>
+        <p class="lede" style="margin:0">Each account is private. Your items and rules are stored under your account only, nobody else can read them, and nothing is sold or used for ads. New accounts start with a clean setup and a short guide.</p>
+        <p style="margin-top:6px"><a href="privacy.html" style="color:var(--amber)">Read the privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPDATE LOG: newest first. Each update adds an entry at the top; the newest keeps the "Latest" tag. -->
+  <section class="band" id="updates" aria-labelledby="updates-title">
+    <div class="wrap">
+      <p class="eyebrow">Update log</p>
+      <h2 id="updates-title">What’s new</h2>
+      <div class="log">
+        <article class="log-entry"><div class="log-date"><time datetime="2026-12-14">Dec 14, 2026</time><br><span class="tag">Latest</span></div><div>
+          <h3>Select and delete items in bulk</h3>
+          <ul>
+            <li><b>Select</b> on the Items screen lets you pick several items at once, from the lists or from search results. Your selection stays while you search.</li>
+            <li>A bar shows how many are selected, with Select all shown, Clear and a trash button.</li>
+            <li>Deleting asks first, showing how many items will go and which ones.</li>
+            <li>An update log on this page, so you can see what changed.</li>
+          </ul></div></article>
+        <article class="log-entry"><div class="log-date"><time datetime="2026-11-23">Nov 23, 2026</time></div><div>
+          <h3>“Not equal” comparison and a loading fix</h3>
+          <ul>
+            <li>Number conditions now offer <b>≠</b> (not equal). “Is between” is no longer offered; a range is a ≥ and a ≤ condition together, and conditions already using it keep working.</li>
+            <li>Fixed a problem where switching a condition to “is between” could stop a schedule from loading. Affected schedules repair themselves.</li>
+            <li>A single broken condition can no longer stop the app from opening.</li>
+          </ul></div></article>
+        <article class="log-entry"><div class="log-date"><time datetime="2026-11-19">Nov 19, 2026</time></div><div>
+          <h3>Scheduler Pro goes online</h3>
+          <ul>
+            <li>Sign in with Google. Each account has its own private schedule and starts with a clean setup.</li>
+            <li>Your schedule syncs live across devices, and keeps working offline until you reconnect.</li>
+            <li>A privacy policy explaining what’s stored and how to delete it.</li>
+          </ul></div></article>
+        <details class="log-more"><summary>Earlier updates</summary>
+        <article class="log-entry"><div class="log-date"><time datetime="2026-10-23">Oct 23, 2026</time></div><div>
+          <h3>Imports sync everything</h3>
+          <ul>
+            <li>Importing a backup makes your schedule match it exactly: edits to existing items, settings, work windows and rules, so Today plans the same times.</li>
+            <li>A preview shows what will be updated, added and removed, with Undo afterwards.</li>
+          </ul></div></article>
+        <article class="log-entry"><div class="log-date"><time datetime="2026-10-21">Oct 21, 2026</time></div><div>
+          <h3>A “Now” line on Today</h3>
+          <ul><li>The timeline marks where you are in the day and moves along as blocks start.</li></ul></div></article>
+        <article class="log-entry"><div class="log-date"><time datetime="2026-10">October 2026</time></div><div>
+          <h3>Search, backups and smarter conditions</h3>
+          <ul>
+            <li>Search items with the same conditions used for priority rules.</li>
+            <li>Export a backup as a file or text, and import one on another device.</li>
+            <li>Each condition can be joined with “and” or “or”, and an item’s name can be used in conditions.</li>
+            <li>Save any condition list as a rule and load it anywhere.</li>
+            <li>Drag to reorder types, lanes, boosts and rules. Today shows due dates on blocks, and opening a block shows its details first.</li>
+          </ul></div></article>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Get started">
+    <div class="wrap close">
+      <h2 style="font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(30px,4vw,44px);line-height:1">Plan tomorrow tonight</h2>
+      <div class="cta" id="cta-2" style="margin:0"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>Scheduler Pro · 2026</span><span><a href="privacy.html">Privacy</a></span></div>
+</footer>
+
+<div id="dlg-root"></div>
+
+<script src="auth.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
+const GOOGLE_IC = '<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+function draw() {
+  const u = SPAuth.current();
+  const demo = SPAuth.mode === 'demo';
+  const signIn = `<button class="btn google" type="button" data-act="signin">${GOOGLE_IC}Sign in with Google${demo ? ' <span class="demo-tag">Demo</span>' : ''}</button>`;
+  const open = `<a class="btn primary" href="app.html">Open your schedule</a>`;
+  $('#cta').innerHTML = u ? open + `<span class="signed">Signed in as ${esc(u.name)} · <button type="button" data-act="signout">Sign out</button></span>` : signIn;
+  $('#cta-2').innerHTML = u ? open : signIn;
+  $('#top-cta').innerHTML = u ? `<a class="btn small" href="app.html">Open app</a>` : `<button class="btn small" type="button" data-act="signin">Sign in</button>`;
+  $('#cta-fine').textContent = demo
+    ? 'This is a preview. Sign-in here creates a test account in this browser only; the live site uses your Google account.'
+    : 'Free. The first time you sign in, your account is created with a clean setup.';
+}
+async function googleSignIn(btn) {
+  const fine = $('#cta-fine'), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Opening Google…';
+  try { const u = await SPAuth.signIn(); if (u) location.href = 'app.html'; }
+  catch (e) {
+    const code = e && e.code || '';
+    if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request')
+      fine.textContent = code === 'auth/unauthorized-domain' ? 'Sign-in isn’t set up for this web address yet. Add it under Authorized domains in Firebase Authentication.'
+        : code === 'auth/network-request-failed' ? 'Couldn’t reach Google. Check your connection and try again.'
+        : 'Sign-in didn’t finish. Try again.';
+    btn.disabled = false; btn.innerHTML = label;
+  }
+}
+
+function dialog() {
+  const accts = SPAuth.accounts();
+  $('#dlg-root').innerHTML = `<div class="scrim" data-act="close"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <div class="dialog-head"><h2 id="dlg-title">Demo sign-in</h2><button class="x" type="button" data-act="close" aria-label="Close">✕</button></div>
+    <form class="dialog-body" id="dlg-form" novalidate>
+      <p class="note">This preview doesn’t connect to Google yet. Enter a name to make a test account in this browser. Each test account gets its own empty schedule, the same way a new Google account will on the live site.</p>
+      ${accts.length ? `<div class="field"><label>Continue as</label><ul class="accts">${accts.map(a => `<li><button type="button" data-act="use" data-uid="${esc(a.uid)}"><span class="av">${esc(initial(a.name))}</span><span>${esc(a.name)}${a.email ? `<small>${esc(a.email)}</small>` : ''}</span></button></li>`).join('')}</ul></div>` : ''}
+      <div class="field"><label for="dlg-name">${accts.length ? 'Or make a new test account' : 'Your name'}</label><input id="dlg-name" type="text" autocomplete="name" placeholder="Name" maxlength="60"></div>
+      <div class="field"><label for="dlg-email">Email (optional)</label><input id="dlg-email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="120"></div>
+      <p class="err" id="dlg-err" hidden></p>
+      <button class="btn primary" type="submit">Create test account and open</button>
+    </form>
+  </div>`;
+  const n = $('#dlg-name'); if (n && !accts.length) n.focus();
+  $('#dlg-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#dlg-name').value.trim(), email = $('#dlg-email').value.trim();
+    if (!name) { const er = $('#dlg-err'); er.textContent = 'Enter a name for the test account.'; er.hidden = false; $('#dlg-name').focus(); return; }
+    SPAuth.signIn(name, email); location.href = 'app.html';
+  });
+}
+const closeDialog = () => { $('#dlg-root').innerHTML = ''; };
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'signin') { if (SPAuth.mode === 'demo') dialog(); else googleSignIn(t); }
+  else if (a === 'close') closeDialog();
+  else if (a === 'use') { SPAuth.use(t.dataset.uid); location.href = 'app.html'; }
+  else if (a === 'signout') SPAuth.signOut().then(draw);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
+draw();
+SPAuth.ready().then(() => { draw(); if (location.hash === '#signin' && !SPAuth.current() && SPAuth.mode === 'demo') dialog(); }, () => { $('#cta-fine').textContent = 'Couldn’t load sign-in. Check your connection, then reload.'; });
+</script>
+
+</body>
+</html>
