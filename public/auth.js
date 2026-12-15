@@ -1,4 +1,4 @@
-/* Scheduler Pro sign-in: Google accounts through Firebase.
+/* Scheduler Plus sign-in: Google accounts through Firebase.
    The pages call the same functions as the demo: SPAuth.ready() -> the signed-in account or null, SPAuth.signIn(), SPAuth.signOut().
    SPAuth.firebase() hands the app the loaded Firebase pieces for syncing. */
 window.SP_FIREBASE = {
